@@ -4,3 +4,6 @@ wiki/**/*.html linguist-generated=true
 
 # README art
 .github/readme/** linguist-documentation=true
+
+# Guides
+docs/** linguist-documentation=true
