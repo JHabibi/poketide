@@ -6,7 +6,7 @@
 
 **Sprites and portraits: by the SpriteCollab artists, licensed CC BY-NC 4.0 (noncommercial use only; credit the artists). Per-file artist credits: [CREDITS.md](CREDITS.md).**
 
-[**Play at poketide.com**](https://poketide.com) · [Wiki](https://poketide.com/wiki/) · [Run it locally](#-run-it-locally) · [Make your own game](#-make-your-own-game) · [Inside the code](#-inside-the-code)
+[**Play at poketide.com**](https://poketide.com) · [Wiki](https://poketide.com/wiki/) · [Run it locally](#run-it-locally) · [Make your own game](#make-your-own-game) · [Inside the code](#inside-the-code)
 
 ![JavaScript](https://img.shields.io/badge/vanilla-JavaScript-f7df1e?style=flat-square&logo=javascript&logoColor=black)
 ![No build step](https://img.shields.io/badge/build%20step-none-2ea44f?style=flat-square)
@@ -26,9 +26,8 @@ The whole client is plain JavaScript, HTML and CSS, with no framework and no bun
 
 ---
 
+<a name="run-it-locally"></a>
 <img src=".github/readme/h-run-local.png" alt="Run it locally" width="100%">
-
-## ▶ Run it locally
 
 To open the local game, run this command in the repository folder. It needs Python 3.
 
@@ -42,9 +41,8 @@ Any other static server works too, for example `npx serve .`.
 
 ---
 
+<a name="how-to-play"></a>
 <img src=".github/readme/h-play.png" alt="How to play" width="100%">
-
-## 🎮 How to play
 
 | Action | Keyboard | Touch | Controller |
 |---|---|---|---|
@@ -78,9 +76,8 @@ You never press an attack button. Every move fires on its own cooldown, so the s
 
 ---
 
+<a name="anatomy-of-a-run"></a>
 <img src=".github/readme/h-run.png" alt="Anatomy of a run" width="100%">
-
-## ⏱ Anatomy of a run
 
 ```
 0:00 ──── 1:15 ──── 3:00 ──── 6:00 ──── 9:00 ──── 12:00 ──── 15:00 ─────────── 30:00 ──────────▶
@@ -127,9 +124,8 @@ A softened type chart from generation 6 and later: ×1.6 / ×0.6 / ×0.3 instead
 
 ---
 
+<a name="collect-and-grow"></a>
 <img src=".github/readme/h-collect.png" alt="Collect & grow" width="100%">
-
-## 🎟 Collect & grow
 
 <table>
 <tr>
@@ -154,9 +150,8 @@ A softened type chart from generation 6 and later: ×1.6 / ×0.6 / ×0.3 instead
 
 ---
 
+<a name="mega-evolution"></a>
 <img src=".github/readme/h-mega.png" alt="Mega Evolution" width="100%">
-
-## 💎 Mega Evolution
 
 A Mega is a stronger form of your partner for the rest of the run: **+20% attack, +8% speed, +20% max HP**, and a bigger sprite. Eleven forms also have a **signature move** that renames and re-types your starting move.
 
@@ -170,9 +165,8 @@ A Mega is a stronger form of your partner for the rest of the run: **+20% attack
 
 ---
 
+<a name="modes"></a>
 <img src=".github/readme/h-modes.png" alt="Modes" width="100%">
-
-## 🌊 Modes
 
 | Mode | In short | Needs backend |
 |---|---|---|
@@ -187,9 +181,8 @@ Clans, chat, friends, missions, achievements, a trainer card and 12 UI languages
 
 ---
 
+<a name="inside-the-code"></a>
 <img src=".github/readme/h-code.png" alt="Inside the code" width="100%">
-
-## 🧩 Inside the code
 
 All code shares one global namespace, `G`. Each file adds one module (`G.Combat`, `G.Items`, `G.Regions`…), and `index.html` loads the files in order with `<script defer>`. There is no build step, so you edit a file, reload the page and see the change.
 
@@ -218,9 +211,8 @@ desktop/              Electron wrapper for the Windows app
 
 ---
 
+<a name="make-your-own-game"></a>
 <img src=".github/readme/h-make.png" alt="Make your own game" width="100%">
-
-## 🛠 Make your own game
 
 PokéTide is meant to be forked. Content is data, so most changes mean editing one file in `js/data/` and reloading the page. Some ideas:
 
