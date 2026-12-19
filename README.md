@@ -2,7 +2,7 @@
 
 <img src=".github/readme/hero.png" alt="PokéTide — browser auto-battler" width="100%">
 
-**PokéTide by Mnilax ([x.com/Mnilax](https://x.com/Mnilax)). Original repository: [github.com/Mnilax/poketide](https://github.com/Mnilax/poketide).**
+**PokéTide by [Mnilax](https://x.com/Mnilax).**
 
 **Sprites and portraits: by the SpriteCollab artists, licensed CC BY-NC 4.0 (noncommercial use only; credit the artists). Per-file artist credits: [CREDITS.md](CREDITS.md).**
 
@@ -246,9 +246,13 @@ A new move is one object. The `kind` picks one of the built-in behaviours, and t
 
 <img src=".github/readme/h-credits.png" alt="License & credits" width="100%">
 
-## Attribution (required)
+## Attribution (required for forks)
 
+If you fork or ship PokéTide, put this line near the top of your README:
+
+```
 PokéTide by Mnilax (https://x.com/Mnilax). Original repository: https://github.com/Mnilax/poketide
+```
 
 Under [LICENSE](LICENSE) section 2, every copy, fork or derived source tree must keep this credit with both links visible in its README, and every build must show it in an About or Credits screen that ordinary users can open. Any breach ends the license for the breaching party. See [NOTICE](NOTICE).
 
