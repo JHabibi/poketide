@@ -6,7 +6,7 @@
 
 **Sprites and portraits: by the SpriteCollab artists, licensed CC BY-NC 4.0 (noncommercial use only; credit the artists). Per-file artist credits: [CREDITS.md](CREDITS.md).**
 
-[**Play at poketide.com**](https://poketide.com) · [Wiki](https://poketide.com/wiki/) · [Run it locally](#run-it-locally) · [Make your own game](#make-your-own-game) · [Inside the code](#inside-the-code)
+[**Play at poketide.com**](https://poketide.com) · [Wiki](https://poketide.com/wiki/) · [Make your own game](#make-your-own-game) · [Inside the code](#inside-the-code) · [Run it locally](#run-it-locally)
 
 ![JavaScript](https://img.shields.io/badge/vanilla-JavaScript-f7df1e?style=flat-square&logo=javascript&logoColor=black)
 ![No build step](https://img.shields.io/badge/build%20step-none-2ea44f?style=flat-square)
@@ -26,18 +26,162 @@ The whole client is plain JavaScript, HTML and CSS, with no framework and no bun
 
 ---
 
-<a name="run-it-locally"></a>
-<img src=".github/readme/h-run-local.png" alt="Run it locally" width="100%">
+<a name="make-your-own-game"></a>
+<img src=".github/readme/h-make.png" alt="Make your own game" width="100%">
 
-To open the local game, run this command in the repository folder. It needs Python 3.
+PokéTide is meant to be forked. Content is data and there is no build step, so most changes mean editing one file in `js/data/` and reloading the page. You can rebalance it, add creatures, moves and regions, or swap all the art and ship an original game on the same engine.
+
+#### Fork it in a minute
 
 ```sh
-python -m http.server 8000 --bind 127.0.0.1
+gh repo fork Mnilax/poketide --clone        # or press Fork on GitHub, then git clone your copy
+cd poketide
+git switch -c my-game                       # keep your changes on a branch
+python -m http.server 8000 --bind 127.0.0.1 # open http://127.0.0.1:8000/ and press Play locally
 ```
 
-Open http://127.0.0.1:8000/ in a browser and press **Play locally**. The static server reads the bundled game and art from disk. Endless and the other features that are on in the live game are on here too (see [public-flags.json](public-flags.json)). Accounts, cloud saves, rewards, boards and multiplayer need backend services. Without them those parts stay off, and Endless runs as practice. Stop the server with Ctrl+C.
+#### Where things live
 
-Any other static server works too, for example `npx serve .`.
+| You want to… | Edit |
+|---|---|
+| Rebalance moves, add a new one | [`js/data/moves.js`](js/data/moves.js) (+ the name in [`js/data/lang-en.js`](js/data/lang-en.js)) |
+| Change the starter eggs | [`js/data/starters.js`](js/data/starters.js) → `G.FIRST_PARTNER` |
+| New items for balls and shops | [`js/data/items.js`](js/data/items.js) |
+| Harder or easier waves | [`js/data/enemies.js`](js/data/enemies.js) → `TIERS` |
+| A new region or biome palette | [`js/data/regions.js`](js/data/regions.js) |
+| Different type matchups | [`js/data/types.js`](js/data/types.js) |
+| Lab prices and caps | [`js/data/upgrades.js`](js/data/upgrades.js) |
+| Endless wave rules | [`js/data/endless-config.js`](js/data/endless-config.js) |
+| Your own creatures and art | [`js/data/pokedex.js`](js/data/pokedex.js) + `assets/pokemon/<id>/` + [`js/data/sprites-meta.js`](js/data/sprites-meta.js) |
+
+A new move is one object. The `kind` picks one of 15 built-in behaviours (`projectile`, `melee`, `beam`, `orbit`, `nova`, `aura`, `buff`, `boomerang`, `chain`, `mine`, `meteor`, `turret`, `dash`, `trail`, `cone`) and the numbers tune it:
+
+```js
+// js/data/moves.js → RAW
+{ id: 'ember', name: G.L('text.7bd9c902f5'), type: 'fire', kind: 'projectile',
+  desc: G.L('text.609e566cd0'),
+  cd: 0.52, dmg: 18, speed: 310, count: 1, spread: 0.12, pierce: 0, life: 1.6, size: 7, burn: 1 },
+```
+
+#### Sprites
+
+Every creature is one folder of seven sprite sheets. Draw your own in the same layout and the engine animates and scales them for you.
+
+<p align="center"><img src=".github/readme/anim-set.gif" alt="Charmander playing each of its seven sheets: Idle, Walk, Attack, Shoot, Charge, Hurt, Faint" width="100%"></p>
+
+A sheet has one row per direction and one column per frame. One line in `sprites-meta.js` tells the engine the frame size, the frame timings and where the feet touch the ground:
+
+<p align="center"><img src=".github/readme/sprite-sheet.png" alt="Walk.png magnified: 4 frames by 8 directions, with the foot point marked and its sprites-meta entry" width="100%"></p>
+
+A species with no `sprites-meta.js` entry never spawns, so you can drop in half-finished art safely.
+
+#### Make it with an AI coding agent
+
+The code is plain JavaScript split into small files, and each change is checked by reloading a page. That works well with Claude Code, Codex, Cursor and similar agents. Start a session with the first prompt below, then paste a recipe. Commit after each step that works, so `git restore .` undoes a bad edit.
+
+<details>
+<summary><b>1. Get oriented</b> (start every session with this)</summary>
+
+```text
+Read README.md and docs/MAKE-YOUR-OWN-GAME.md. Then explain how this game is put together:
+which files define species, moves, items and enemy waves, how index.html orders the scripts,
+and how G.Stats combines bonuses. Don't change any files yet.
+```
+</details>
+
+<details>
+<summary><b>2. Add a move</b></summary>
+
+```text
+Add a new Fire move "Magma Burst" to RAW in js/data/moves.js. Model it on 'ember', but use
+kind 'nova' and start from the numbers of an existing nova move, then give it a 20% longer
+cooldown and 30% more damage. Register its English name and description in js/data/lang-en.js the same way ember
+does. Change nothing else, then tell me how to check it with G.Moves.BY_ID in the console.
+```
+</details>
+
+<details>
+<summary><b>3. Rebalance the early game</b></summary>
+
+```text
+The first five minutes feel too hard. In js/data/enemies.js, lower hp and dmg of the first two
+TIERS by 15%. Show a before/after table of the numbers. Change only those values.
+```
+</details>
+
+<details>
+<summary><b>4. Change the starter eggs</b></summary>
+
+```text
+In js/data/starters.js, change G.FIRST_PARTNER so the classic eggs are Chikorita (152),
+Cyndaquil (155) and Totodile (158). Keep the existing format and the extra eggs.
+```
+</details>
+
+<details>
+<summary><b>5. Put your own art on a creature</b></summary>
+
+```text
+My sprite sheets for creature 4 are in ./my-art/ (Idle, Walk, Attack, Shoot, Charge, Hurt,
+Faint; 8 direction rows each, like assets/pokemon/4/). Copy them into assets/pokemon/4/,
+measure the frame size and frame count of each PNG, and update the entry for 4 in
+js/data/sprites-meta.js. Keep the foot points close to the old ones and list anything you
+could not work out from the images.
+```
+</details>
+
+<details>
+<summary><b>6. Rename the world</b></summary>
+
+```text
+Find every franchise name in js/data/lang-en*.js: region names, "Pokéball", "Meowth",
+"Snorlax" and so on. Give me a table of key → current text → a suggested original name.
+Don't edit anything until I approve the table.
+```
+</details>
+
+<details>
+<summary><b>7. Fix an error</b></summary>
+
+```text
+The browser console shows this error: <paste it here>. Find the cause, explain it in two
+sentences and make the smallest fix. Don't refactor anything around it.
+```
+</details>
+
+#### Handy commands
+
+```sh
+git grep -n "id: 'ember'" js/data          # find any move, item or text key by its id
+git grep -n "G.Spawner" js                 # see who calls a module
+ls assets/pokemon/4                        # the sheets of one creature
+git diff --stat                            # what you have changed so far
+git restore js/data/moves.js               # throw away the changes to one file
+```
+
+Then, in the browser console during a run (F12):
+
+```js
+G.Game.player.hp = G.Game.player.maxHp     // top up HP while you test
+G.Game.player.S                            // the partner's resolved stats
+G.Moves.BY_ID['ember']                     // check that a move registered
+G.DEX_BY[4]                                // one species entry
+G.DB.save                                  // the whole local save
+```
+
+#### Tips
+
+- **Change one number at a time** and reload. If the page still shows the old version, the service worker cached it: press Ctrl+Shift+R.
+- **Edit `index.html`, not `dev.html`.** `index.html` is the real entry page and the script order in it is the load order.
+- **Start clean** in a private window, or clear the site's Local Storage. Saves live in the browser.
+- **Preview a move or item in the Atlas** screen before you play a whole run with it.
+- **`Missing UI key: …`** means a `G.L()` key has no English string yet.
+- **Ship it as a static site.** GitHub Pages, Cloudflare Pages and itch.io all work with no build. The backend is optional.
+
+**→ Full step-by-step guide: [docs/MAKE-YOUR-OWN-GAME.md](docs/MAKE-YOUR-OWN-GAME.md).** It covers adding a species, an item and a region, swapping all the art for your own creatures, a new language, hosting and the optional Cloudflare backend.
+
+> [!IMPORTANT]
+> **Two rules for forks.** Keep the PokéTide credit with both links near the top of your README and in an About or Credits screen of every build ([LICENSE](LICENSE) §2). The bundled SpriteCollab art is **CC BY-NC 4.0**, so a commercial game must replace it with your own art. Creature names and designs belong to their rights holders. See [Licensing for forks](docs/MAKE-YOUR-OWN-GAME.md#licensing-for-forks).
 
 ---
 
@@ -211,36 +355,18 @@ desktop/              Electron wrapper for the Windows app
 
 ---
 
-<a name="make-your-own-game"></a>
-<img src=".github/readme/h-make.png" alt="Make your own game" width="100%">
+<a name="run-it-locally"></a>
+<img src=".github/readme/h-run-local.png" alt="Run it locally" width="100%">
 
-PokéTide is meant to be forked. Content is data, so most changes mean editing one file in `js/data/` and reloading the page. Some ideas:
+To open the local game, run this command in the repository folder. It needs Python 3.
 
-| You want to… | Edit |
-|---|---|
-| Rebalance moves, add a new one | [`js/data/moves.js`](js/data/moves.js) (+ the name in [`js/data/lang-en.js`](js/data/lang-en.js)) |
-| Change the starter eggs | [`js/data/starters.js`](js/data/starters.js) → `G.FIRST_PARTNER` |
-| New items for balls and shops | [`js/data/items.js`](js/data/items.js) |
-| Harder or easier waves | [`js/data/enemies.js`](js/data/enemies.js) → `TIERS` |
-| A new region or biome palette | [`js/data/regions.js`](js/data/regions.js) |
-| Different type matchups | [`js/data/types.js`](js/data/types.js) |
-| Lab prices and caps | [`js/data/upgrades.js`](js/data/upgrades.js) |
-| Endless wave rules | [`js/data/endless-config.js`](js/data/endless-config.js) |
-| Your own creatures and art | [`js/data/pokedex.js`](js/data/pokedex.js) + `assets/pokemon/<id>/` + [`js/data/sprites-meta.js`](js/data/sprites-meta.js) |
-
-A new move is one object. The `kind` picks one of the built-in behaviours, and the numbers tune it:
-
-```js
-// js/data/moves.js → RAW
-{ id: 'ember', name: G.L('text.7bd9c902f5'), type: 'fire', kind: 'projectile',
-  desc: G.L('text.609e566cd0'),
-  cd: 0.52, dmg: 18, speed: 310, count: 1, spread: 0.12, pierce: 0, life: 1.6, size: 7, burn: 1 },
+```sh
+python -m http.server 8000 --bind 127.0.0.1
 ```
 
-**→ Full step-by-step guide: [docs/MAKE-YOUR-OWN-GAME.md](docs/MAKE-YOUR-OWN-GAME.md).** It covers forking, adding a species, a move, an item and a region, swapping all the art for your own creatures, a new language, hosting the static game and the optional Cloudflare backend.
+Open http://127.0.0.1:8000/ in a browser and press **Play locally**. The static server reads the bundled game and art from disk. Endless and the other features that are on in the live game are on here too (see [public-flags.json](public-flags.json)). Accounts, cloud saves, rewards, boards and multiplayer need backend services. Without them those parts stay off, and Endless runs as practice. Stop the server with Ctrl+C.
 
-> [!IMPORTANT]
-> **Two rules for forks.** Keep the PokéTide credit with both links near the top of your README and in an About or Credits screen of every build ([LICENSE](LICENSE) §2). The bundled SpriteCollab art is **CC BY-NC 4.0**, so a commercial game must replace it with your own art. Creature names and designs belong to their rights holders. See [Licensing for forks](docs/MAKE-YOUR-OWN-GAME.md#licensing-for-forks).
+Any other static server works too, for example `npx serve .`.
 
 ---
 

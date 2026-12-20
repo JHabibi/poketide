@@ -128,7 +128,7 @@ The first screen offers six eggs: one `classic` starter, one from each other poo
    ```
 
    `hp`, `spd` and `atk` are game stats. `rarity` is 1–5 (the gacha tier, where 5 is legendary). `bst` decides which enemy tier it appears in. Add `"leg":true` for a rift legendary.
-2. **Art.** Put sprite sheets in `assets/pokemon/2001/`: `Idle.png`, `Walk.png`, `Attack.png`, `Shoot.png`, `Charge.png`, `Hurt.png`, `Faint.png`, plus `portrait.png`. Each sheet has one row per direction (8 rows, starting with Down and going clockwise) and one column per frame. This is the PMD SpriteCollab layout.
+2. **Art.** Put sprite sheets in `assets/pokemon/2001/`: `Idle.png`, `Walk.png`, `Attack.png`, `Shoot.png`, `Charge.png`, `Hurt.png`, `Faint.png`, plus `portrait.png`. Each sheet has one row per direction (8 rows in this order: down, down-right, right, up-right, up, up-left, left, down-left) and one column per frame. This is the PMD SpriteCollab layout.
 3. **Geometry.** Add a line to `G.SPRITE_META` in [`js/data/sprites-meta.js`](../js/data/sprites-meta.js) with the frame size, count, per-frame durations (in 1/60 s) and foot anchor for each animation. Copy a species with a similar body as a template. A species without a meta entry never spawns, which is a safe way to stage art.
 4. **Region and gacha.** Add the number to its region's `dex` list in [`js/data/region-dex.js`](../js/data/region-dex.js), so the banner and Pokédex include it.
 5. **Name.** Register `dex.2001` in an English catalog.
@@ -201,7 +201,7 @@ The client calls `/api/*` on its own origin, so deploy the functions in the same
 
 ## Debugging tips
 
-- Open DevTools → Console. `G.Game.player` is the live partner (`hp`, `maxHp`, `level`, `moves`), `G.Stats.total()` gives the resolved stats, and `G.DB.save` is the save object.
+- Open DevTools → Console. `G.Game.player` is the live partner (`hp`, `maxHp`, `level`, `moves`), `G.Game.player.S` holds its resolved stats, and `G.DB.save` is the save object.
 - `G.Moves.BY_ID['magma-burst']`, `G.Items.BY.lavacharm` and `G.DEX_BY[2001]` let you check that your new content registered.
 - A `Missing UI key: …` error means a `G.L()` key has no English string.
 - A species that never appears is usually missing from `G.SPRITE_META`, or its `bst` is outside every enemy tier.
