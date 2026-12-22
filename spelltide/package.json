@@ -1,0 +1,13 @@
+{
+  "name": "spelltide",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Original wizard survival game built on the PokéTide engine",
+  "type": "module",
+  "scripts": {
+    "art": "node art/make.mjs",
+    "build": "node build.mjs",
+    "test": "node test/run.mjs"
+  },
+  "devDependencies": { "esbuild": "^0.25.0" }
+}
